@@ -82,7 +82,7 @@ export interface CreateArticleDto {
   thumbnail_url?: string
   short_description?: string
   html_content: string
-  author_id: number
+  author_id?: number
   specialty_id?: number
 }
 

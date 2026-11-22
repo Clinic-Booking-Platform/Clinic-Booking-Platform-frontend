@@ -13,7 +13,12 @@ import { BannerListPage } from '@/pages/admin/banners/BannerListPage'
 import { ScheduleListPage } from '@/pages/admin/schedules/ScheduleListPage'
 import { DoctorSchedulePage } from '@/pages/doctor/schedules/DoctorSchedulePage'
 import { AppointmentListPage } from '@/pages/admin/appointments/AppointmentListPage'
+import { DoctorAppointmentPage } from '@/pages/doctor/appointments/DoctorAppointmentPage'
+import { DoctorExaminationPage } from '@/pages/doctor/examination/DoctorExaminationPage'
 import { MedicalRecordListPage } from '@/pages/admin/medical-record'
+import { DoctorMedicalRecordPage } from '@/pages/doctor/medical-records/DoctorMedicalRecordPage'
+import { DoctorPrescriptionPage } from '@/pages/doctor/prescriptions/DoctorPrescriptionPage'
+import { DoctorArticlePage } from '@/pages/doctor/articles/DoctorArticlePage'
 import { OrderListPage } from '@/pages/admin/order'
 import { CartListPage } from '@/pages/admin/cart'
 
@@ -63,10 +68,11 @@ export const AdminRoutes = (
       <Route index element={<Navigate to="/doctor/dashboard" replace />} />
       <Route path="dashboard" element={<DashboardPage />} />
       <Route path="schedules" element={<DoctorSchedulePage />} />
-      <Route path="appointments" element={<AppointmentListPage />} />
-      <Route path="medical-records" element={<MedicalRecordListPage />} />
-      <Route path="prescriptions" element={<MedicalRecordListPage />} />
-      <Route path="articles" element={<ArticleListPage />} />
+      <Route path="appointments" element={<DoctorAppointmentPage />} />
+      <Route path="examination/:appointmentId" element={<DoctorExaminationPage />} />
+      <Route path="medical-records" element={<DoctorMedicalRecordPage />} />
+      <Route path="prescriptions" element={<DoctorPrescriptionPage />} />
+      <Route path="articles" element={<DoctorArticlePage />} />
     </Route>
   </>
 )

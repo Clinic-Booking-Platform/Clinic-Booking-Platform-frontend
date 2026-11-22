@@ -72,4 +72,53 @@ export const articleApi = {
   async restoreArticle(id: number): Promise<void> {
     await api.post(`/admin/articles-restore/${id}`)
   },
+
+  // ═══════════════════════════════════════════════════════════════
+  // ── PHÂN HỆ BÁC SĨ (DOCTOR PORTAL ARTICLES) ──
+  // ═══════════════════════════════════════════════════════════════
+
+  /**
+   * Lấy danh sách bài viết do chính bác sĩ biên soạn
+   * Endpoint: GET /doctor/articles
+   */
+  async getDoctorArticles(
+    params?: ArticleFilterParams
+  ): Promise<{ articles: Article[]; pagination: PaginationMeta }> {
+    const res = await api.get<ArticleListResponse>('/doctor/articles', {
+      params: {
+        page: params?.page ?? 1,
+        pageSize: params?.pageSize || undefined,
+        search: params?.search || undefined,
+        status: params?.status ?? 'all',
+      },
+    })
+    return res.data.data
+  },
+
+  /**
+   * Xem chi tiết bài viết của bác sĩ
+   * Endpoint: GET /doctor/articles/:id
+   */
+  async getDoctorArticleById(id: number): Promise<Article> {
+    const res = await api.get<ArticleDetailResponse>(`/doctor/articles/${id}`)
+    return res.data.data
+  },
+
+  /**
+   * Bác sĩ tạo bài viết y khoa mới
+   * Endpoint: POST /doctor/articles
+   */
+  async createDoctorArticle(data: CreateArticleDto): Promise<Article> {
+    const res = await api.post<ArticleDetailResponse>('/doctor/articles', data)
+    return res.data.data
+  },
+
+  /**
+   * Bác sĩ cập nhật bài viết của mình
+   * Endpoint: PUT /doctor/articles/:id
+   */
+  async updateDoctorArticle(id: number, data: UpdateArticleDto): Promise<Article> {
+    const res = await api.put<ArticleDetailResponse>(`/doctor/articles/${id}`, data)
+    return res.data.data
+  },
 }

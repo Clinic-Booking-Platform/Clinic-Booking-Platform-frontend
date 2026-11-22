@@ -53,6 +53,23 @@ export const specialtyService = {
   },
 
   /**
+   * Lấy danh sách chuyên khoa qua route chung /specialties (dành cho Doctor & Client, không yêu cầu quyền Admin)
+   */
+  async getPublicSpecialties(): Promise<Specialty[]> {
+    try {
+      const res = await api.get<{ status: string; data: Specialty[] | { specialties: Specialty[] } }>('/specialties', {
+        params: { all: 'true' },
+      })
+      const data = res.data?.data
+      if (Array.isArray(data)) return data
+      if (data && 'specialties' in data && Array.isArray(data.specialties)) return data.specialties
+      return []
+    } catch {
+      return []
+    }
+  },
+
+  /**
    * Lấy chi tiết chuyên khoa (kèm danh sách bác sĩ và bài viết)
    */
   async getSpecialtyById(id: number): Promise<Specialty> {
