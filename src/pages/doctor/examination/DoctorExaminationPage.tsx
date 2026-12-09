@@ -203,7 +203,20 @@ export const DoctorExaminationPage: React.FC = () => {
   }, [parsedAppointmentId, populateFromRecord])
 
   useEffect(() => {
-    loadAppointmentData()
+    let cancelled = false
+
+    const init = async () => {
+      await Promise.resolve()
+      if (!cancelled) {
+        await loadAppointmentData()
+      }
+    }
+
+    void init()
+
+    return () => {
+      cancelled = true
+    }
   }, [loadAppointmentData])
 
   // Is Form in Read-only (locked after SIGNED or COMPLETED)
