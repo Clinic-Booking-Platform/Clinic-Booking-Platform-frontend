@@ -37,6 +37,9 @@ jobs:
       - name: Typecheck TypeScript
         run: npx tsc -b --noEmit
 
+      - name: Run Unit Tests
+        run: npm run test:run
+
       - name: Build Vite app
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL || 'http://localhost:8080' }}
