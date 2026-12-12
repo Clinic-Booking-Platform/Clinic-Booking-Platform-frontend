@@ -1,26 +1,34 @@
 import React, { useState, type ChangeEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Stethoscope, Lock, Mail, ArrowRight, ShieldCheck } from 'lucide-react'
+import { Stethoscope, Lock, Mail, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { LoginRequest } from '@/types/auth'
 import { login } from '@/services/auth.api'
 import { useAuthStore, type User } from '@/stores'
 import { toast } from 'react-toastify'
+
+const UNAUTHORIZED_PORTAL_MSG =
+  'Tài khoản khách hàng không có quyền truy cập hệ thống này. Chỉ Bác sĩ và Quản trị viên mới được phép đăng nhập!'
+
 export const LoginPage: React.FC = () => {
-  const { setLogin } = useAuthStore()
+  const { setLogin, setLogout } = useAuthStore()
   const navigate = useNavigate()
   const [formData, setFormData] = useState<LoginRequest>({
     email: "",
     password: ""
   })
-  const [, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
   const onLogin = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+    if (errorMessage) setErrorMessage(null)
     setFormData({ ...formData, [name]: value });
   }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMessage(null);
 
     try {
       setLoading(true);
@@ -34,32 +42,39 @@ export const LoginPage: React.FC = () => {
       const user = authData?.user;
 
       if (accessToken && user) {
+        if (user.role !== 'DOCTOR' && user.role !== 'ADMIN') {
+          setLogout();
+          setErrorMessage(UNAUTHORIZED_PORTAL_MSG);
+          return;
+        }
+
         setLogin(user, accessToken);
         toast.success("Đăng nhập thành công");
         if (user.role === 'DOCTOR') {
           navigate('/doctor/dashboard');
-        } else if (user.role === 'ADMIN') {
-          navigate('/admin/dashboard');
         } else {
-          navigate('/');
+          navigate('/admin/dashboard');
         }
       } else {
-        toast.error("Không nhận được dữ liệu xác thực từ máy chủ!");
+        const msg = "Không nhận được dữ liệu xác thực từ máy chủ!";
+        setErrorMessage(msg);
+        toast.error(msg);
       }
     }
     catch (error: unknown) {
       const err = error as { response?: { data?: { message?: string | string[] } }; message?: string };
       const errorMsg =
         err?.response?.data?.message || err?.message || "Đã xảy ra lỗi, vui lòng thử lại!";
-      console.log(errorMsg, "errorMsg");
 
       // 2. Kiểm tra nếu là mảng thì lặp qua từng phần tử
       if (Array.isArray(errorMsg)) {
+        setErrorMessage(errorMsg.join('. '));
         errorMsg.forEach((item: string) => {
           toast.error(item);
         });
       } else {
         // 3. Nếu là chuỗi đơn lẻ thì hiển thị luôn
+        setErrorMessage(errorMsg);
         toast.error(errorMsg);
       }
     } finally {
@@ -88,13 +103,16 @@ export const LoginPage: React.FC = () => {
         {/* Login Form */}
         <form onSubmit={handleLogin} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-foreground">Email quản trị</label>
+            <label htmlFor="email" className="text-xs font-semibold text-foreground">Email quản trị</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <input
+                id="email"
                 type="email"
+                value={formData.email}
                 onChange={onLogin}
                 name='email'
+                required
                 className="w-full h-10 pl-9 pr-3 rounded-lg border border-input bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
               />
             </div>
@@ -102,22 +120,39 @@ export const LoginPage: React.FC = () => {
 
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-foreground">Mật khẩu</label>
+              <label htmlFor="password" className="text-xs font-semibold text-foreground">Mật khẩu</label>
               {/* <a href="#" className="text-xs text-teal-600 hover:underline">Quên mật khẩu?</a> */}
             </div>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <input
+                id="password"
                 type="password"
+                value={formData.password}
                 onChange={onLogin}
                 name='password'
+                required
                 className="w-full h-10 pl-9 pr-3 rounded-lg border border-input bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
               />
             </div>
           </div>
 
-          <Button type="submit" className="w-full h-10 bg-teal-600 hover:bg-teal-700 text-white font-medium text-sm gap-2">
-            <span>Đăng nhập hệ thống</span>
+          {errorMessage && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400"
+            >
+              <AlertCircle className="size-4 shrink-0 mt-0.5" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            disabled={loading}
+            className="w-full h-10 bg-teal-600 hover:bg-teal-700 text-white font-medium text-sm gap-2"
+          >
+            <span>{loading ? 'Đang đăng nhập...' : 'Đăng nhập hệ thống'}</span>
             <ArrowRight className="size-4" />
           </Button>
         </form>
